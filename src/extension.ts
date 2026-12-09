@@ -170,9 +170,7 @@ async function handlePanelCall(method: string, args: Record<string, unknown>): P
       return { ok: true };
     }
     case "removeById": {
-      const id = String(args.id ?? "");
-      await store.remove(id);
-      refreshUI();
+      await dropAccount(String(args.id ?? ""));
       return { ok: true };
     }
     case "pickImportFile": {
@@ -384,9 +382,16 @@ async function removeAccount() {
 }
 
 async function removeById(id: string) {
+  await dropAccount(id);
+  vscode.window.showInformationMessage("Removed.");
+}
+
+async function dropAccount(id: string) {
+  const acc = store.find(id);
+  // The wrapper injects whatever token is applied, selected or not, so un-apply it first.
+  if (acc && store.selectedId(acc.kind) === id) await providers[acc.kind].clear(ctx);
   await store.remove(id);
   refreshUI();
-  vscode.window.showInformationMessage("Removed.");
 }
 
 async function exportCurrentLogin(presetKind?: Kind) {
