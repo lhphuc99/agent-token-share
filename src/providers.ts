@@ -70,7 +70,10 @@ export const codexProvider: Provider = {
   async clear(ctx) {
     const authPath = path.join(codexHome(), "auth.json");
     const backup = path.join(ctx.globalStorageUri.fsPath, CODEX_BACKUP);
-    if (fs.existsSync(backup)) await fs.promises.copyFile(backup, authPath);
+    if (!fs.existsSync(backup)) return;
+    await fs.promises.copyFile(backup, authPath);
+    // Left in place it would be restored again later, over a login that has refreshed since.
+    await fs.promises.rm(backup, { force: true });
   },
 };
 
